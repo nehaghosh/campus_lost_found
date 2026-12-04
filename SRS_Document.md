@@ -288,25 +288,25 @@ flowchart TD
 ---
 
 ## 5. GitHub Link
-`[Insert your GitHub Repository URL here — e.g., https://github.com/<username>/campus_lost_found]`
+[https://github.com/nehaghosh/campus_lost_found](https://github.com/nehaghosh/campus_lost_found)
 
 ## 6. Deployed Link
-`[Insert your Live Deployed URL here — e.g., Render / PythonAnywhere / Cloudflare Tunnel URL]`
+[https://findback-ede3.onrender.com/](https://findback-ede3.onrender.com/)
 
 ## 7. Client Approval Proof
-`[Attach screenshot or signed approval from faculty/client if applicable, or mark N/A for academic CA project]`
+N/A — Academic Student Project (INT253 Continuous Assessment 3)
 
 ## 8. Client Location Proof
-`[Attach proof of campus/client location if required by course rubric, or mark N/A]`
+N/A — Academic Student Project (INT253 Continuous Assessment 3)
 
 ## 9. Transaction ID Proof
-`[N/A — Free & Open-Source Academic Project / No Monetary Transaction]`
+N/A — Free & Open-Source Academic Project / No Monetary Transaction
 
 ## 10. Email Acknowledgement
-`[Attach confirmation email screenshot if applicable]`
+N/A — Academic Student Project (INT253 Continuous Assessment 3)
 
 ## 11. GST No.
-`[N/A — Academic Student Project]`
+N/A — Academic Student Project
 
 ---
 
