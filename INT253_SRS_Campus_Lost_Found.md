@@ -43,11 +43,6 @@
    - 4.1 Data Flow Diagrams (DFD)
 5. **GitHub Link**
 6. **Deployed Link**
-7. **Client Approval Proof**
-8. **Client Location Proof**
-9. **Transaction ID Proof**
-10. **Email Acknowledgement**
-11. **GST No.**
 - **A. Appendices**
 
 ---
@@ -292,21 +287,6 @@ flowchart TD
 
 ## 6. Deployed Link
 [https://findback-ede3.onrender.com/](https://findback-ede3.onrender.com/)
-
-## 7. Client Approval Proof
-N/A — Academic Student Project (INT253 Continuous Assessment 3)
-
-## 8. Client Location Proof
-N/A — Academic Student Project (INT253 Continuous Assessment 3)
-
-## 9. Transaction ID Proof
-N/A — Free & Open-Source Academic Project / No Monetary Transaction
-
-## 10. Email Acknowledgement
-N/A — Academic Student Project (INT253 Continuous Assessment 3)
-
-## 11. GST No.
-N/A — Academic Student Project
 
 ---
 

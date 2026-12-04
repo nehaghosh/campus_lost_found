@@ -124,7 +124,7 @@ campus_lost_found/
 ├── manage.py
 ├── requirements.txt
 ├── seed_data.py            # Optional sample data loader
-└── SRS_Document.md         # IEEE Software Requirements Specification
+└── INT253_SRS_Campus_Lost_Found.md   # IEEE Software Requirements Specification
 ```
 
 ---
