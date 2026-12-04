@@ -19,3 +19,6 @@ venv/
 .vscode/
 .idea/
 *.log
+
+# Academic SRS submission file (keep local only)
+INT253_SRS_*.md

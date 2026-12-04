@@ -123,8 +123,7 @@ campus_lost_found/
 │   └── views.py            # MVT view controllers & atomic claim logic
 ├── manage.py
 ├── requirements.txt
-├── seed_data.py            # Optional sample data loader
-└── INT253_SRS_Campus_Lost_Found.md   # IEEE Software Requirements Specification
+└── seed_data.py            # Optional sample data loader
 ```
 
 ---
