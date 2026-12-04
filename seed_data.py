@@ -41,9 +41,9 @@ def create_seed_data():
     else:
         user2 = User.objects.get(username='priya')
 
-    # Clear previous items & claims to reload clean state
-    Claim.objects.all().delete()
-    Item.objects.all().delete()
+    if Item.objects.exists():
+        print("Sample items already exist. Skipping seed.")
+        return
 
     # Item 1: Lost by Rohit (OnePlus Nord 4 - User's exact scenario!)
     item1 = Item.objects.create(
