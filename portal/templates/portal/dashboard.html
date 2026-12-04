@@ -1,0 +1,202 @@
+{% extends 'portal/base.html' %}
+
+{% block title %}Dashboard - Campus Lost & Found{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- University Welcome Banner -->
+    <div class="univ-hero-banner mb-4">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <span class="badge bg-warning bg-opacity-25 text-dark mb-2 px-3 py-2 rounded-pill fw-semibold border border-warning">
+                    <i class="bi bi-mortarboard-fill me-1 text-danger"></i> Campus Student Services &bull; Lost &amp; Found
+                </span>
+                <h2 class="fw-bold text-dark mb-2">Welcome back, {{ user.first_name|default:user.username }}! 👋</h2>
+                <p class="text-muted mb-4" style="max-width: 650px; line-height: 1.6;">
+                    Centralized platform for students, faculty, and staff to report missing belongings, log found items across campus blocks, submit verified ownership claims, and track recovery.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'report_lost' %}" class="btn btn-outline-danger px-3 py-2 fw-semibold shadow-sm">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i> Report Lost Item
+                    </a>
+                    <a href="{% url 'report_found' %}" class="btn btn-success px-3 py-2 fw-semibold shadow-sm">
+                        <i class="bi bi-check2-circle me-1"></i> Report Found Item
+                    </a>
+                    <a href="{% url 'browse_items' %}" class="btn btn-univ-primary px-3 py-2 fw-semibold shadow-sm">
+                        <i class="bi bi-search me-1"></i> Browse Campus Listings
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-4 text-center d-none d-lg-block">
+                <div class="p-3 bg-white rounded-4 border shadow-sm text-center">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-warning bg-opacity-10 text-danger rounded-circle p-3 mb-2" style="width: 70px; height: 70px;">
+                        <i class="bi bi-shield-check fs-1" style="color: #ea580c;"></i>
+                    </div>
+                    <h6 class="fw-bold text-dark mt-1">Verified Campus Recovery</h6>
+                    <small class="text-muted d-block">Handover contact details are shared only after verified claim confirmation.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert on Pending Incoming Claims / Notices -->
+    {% if incoming_pending_claims > 0 %}
+        <div class="alert alert-warning border-warning shadow-sm d-flex align-items-center justify-content-between p-3 mb-4 rounded-3" role="alert">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-bell-fill fs-3 text-warning me-3"></i>
+                <div>
+                    <h6 class="alert-heading fw-bold mb-0">You have {{ incoming_pending_claims }} pending response{{ incoming_pending_claims|pluralize }}!</h6>
+                    <small>Other students have claimed items you found, or reported finding your lost belongings. Review details now.</small>
+                </div>
+            </div>
+            <a href="{% url 'my_reports' %}" class="btn btn-dark btn-sm px-3 fw-semibold">Review Requests</a>
+        </div>
+    {% endif %}
+
+    <!-- Metrics Cards Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="metric-card lost-card">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="text-muted small fw-semibold">Active Lost Items</span>
+                    <span class="badge bg-danger bg-opacity-10 text-danger p-2 rounded-circle">
+                        <i class="bi bi-search fs-6"></i>
+                    </span>
+                </div>
+                <div class="metric-number text-danger">{{ total_active_lost }}</div>
+                <small class="text-muted">Awaiting recovery</small>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="metric-card found-card">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="text-muted small fw-semibold">Active Found Items</span>
+                    <span class="badge bg-success bg-opacity-10 text-success p-2 rounded-circle">
+                        <i class="bi bi-hand-thumbs-up fs-6"></i>
+                    </span>
+                </div>
+                <div class="metric-number text-success">{{ total_active_found }}</div>
+                <small class="text-muted">Ready to be claimed</small>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="metric-card recovered-card">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="text-muted small fw-semibold">Recovered Belongings</span>
+                    <span class="badge bg-secondary bg-opacity-10 text-secondary p-2 rounded-circle">
+                        <i class="bi bi-check2-circle fs-6"></i>
+                    </span>
+                </div>
+                <div class="metric-number text-secondary">{{ total_recovered }}</div>
+                <small class="text-muted">Successfully returned</small>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="metric-card reports-card">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="text-muted small fw-semibold">My Active Reports</span>
+                    <span class="badge bg-warning bg-opacity-10 text-dark p-2 rounded-circle">
+                        <i class="bi bi-folder-check fs-6" style="color: #ea580c;"></i>
+                    </span>
+                </div>
+                <div class="metric-number" style="color: #ea580c;">{{ my_active_reports }}</div>
+                <small class="text-muted"><a href="{% url 'my_reports' %}" class="text-decoration-none fw-semibold" style="color: #ea580c;">Manage reports &rarr;</a></small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Navigation Pill Bar -->
+    <div class="bg-white border rounded-3 p-3 mb-4 d-flex flex-wrap gap-2 align-items-center justify-content-between shadow-sm">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="fw-semibold text-muted small"><i class="bi bi-sliders2 me-1"></i> Quick Filters:</span>
+            <a href="{% url 'browse_items' %}?type=LOST" class="btn btn-light btn-sm border">Lost Items ({{ total_active_lost }})</a>
+            <a href="{% url 'browse_items' %}?type=FOUND" class="btn btn-light btn-sm border">Found Items ({{ total_active_found }})</a>
+            <a href="{% url 'my_reports' %}" class="btn btn-light btn-sm border">My Reports ({{ my_active_reports }})</a>
+            <a href="{% url 'my_claims' %}" class="btn btn-light btn-sm border">My Claims ({{ my_claims_count }})</a>
+        </div>
+        <div>
+            <a href="{% url 'browse_items' %}" class="btn btn-outline-secondary btn-sm">
+                View All Listings <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Recently Reported Items Grid -->
+    <div class="mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0 text-dark">
+                <i class="bi bi-clock-history me-2" style="color: #ea580c;"></i>Recent Campus Listings
+            </h4>
+            <a href="{% url 'browse_items' %}" class="text-decoration-none fw-semibold small" style="color: #ea580c;">Browse All &rarr;</a>
+        </div>
+
+        {% if recent_items %}
+            <div class="row g-4">
+                {% for item in recent_items %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="item-card">
+                            <div class="item-card-img-wrapper">
+                                {% if item.image %}
+                                    <img src="{{ item.image.url }}" alt="{{ item.title }}" class="item-card-img">
+                                {% else %}
+                                    <div class="item-card-placeholder">
+                                        <i class="bi bi-box-seam fs-1"></i>
+                                        <span class="small fw-semibold">{{ item.get_category_display }}</span>
+                                    </div>
+                                {% endif %}
+
+                                {% if item.status == 'RECOVERED' %}
+                                    <span class="item-badge-pill badge-recovered">Recovered</span>
+                                {% elif item.item_type == 'LOST' %}
+                                    <span class="item-badge-pill badge-lost">Lost</span>
+                                {% else %}
+                                    <span class="item-badge-pill badge-found">Found</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="p-3 d-flex flex-column flex-grow-1">
+                                <h5 class="fw-bold mb-1 text-truncate text-dark" title="{{ item.title }}">{{ item.title }}</h5>
+
+                                <p class="text-muted small mb-2 flex-grow-1 text-truncate-2" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.5;">
+                                    {{ item.description }}
+                                </p>
+
+                                <div class="mb-2">
+                                    <span class="badge bg-light text-dark border">
+                                        <i class="bi bi-tag me-1"></i> {{ item.get_category_display }}
+                                    </span>
+                                </div>
+
+                                <div class="text-muted small mb-3">
+                                    <div><i class="bi bi-geo-alt-fill text-danger me-1"></i> {{ item.location }}</div>
+                                    <div><i class="bi bi-calendar-event me-1"></i> {{ item.item_date|date:"M d, Y" }}</div>
+                                </div>
+
+                                <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">Reported by {{ item.user.username }}</small>
+                                    <a href="{% url 'item_detail' pk=item.pk %}" class="btn btn-outline-secondary btn-sm px-3 fw-semibold">
+                                        View Details
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-white border rounded-3 p-5 text-center shadow-sm">
+                <i class="bi bi-inbox text-muted display-4 mb-3"></i>
+                <h5 class="fw-bold">No active listings yet</h5>
+                <p class="text-muted">Be the first to report a missing or found item on campus.</p>
+                <div class="d-flex justify-content-center gap-2 mt-3">
+                    <a href="{% url 'report_lost' %}" class="btn btn-danger btn-sm px-3">Report Lost</a>
+                    <a href="{% url 'report_found' %}" class="btn btn-success btn-sm px-3">Report Found</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

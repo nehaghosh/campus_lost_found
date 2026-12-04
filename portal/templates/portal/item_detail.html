@@ -1,0 +1,384 @@
+{% extends 'portal/base.html' %}
+
+{% block title %}{{ item.title }} - Item Details{% endblock %}
+
+{% block content %}
+<div class="container py-2">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" class="text-decoration-none">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'browse_items' %}" class="text-decoration-none">Browse</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ item.title }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Left Column: Item Image & Key Metadata -->
+        <div class="col-lg-5">
+            <div class="detail-img-box mb-3">
+                {% if item.image %}
+                    <img src="{{ item.image.url }}" alt="{{ item.title }}" class="detail-img">
+                {% else %}
+                    <div class="text-center p-5 text-muted">
+                        <i class="bi bi-card-image display-1 text-secondary"></i>
+                        <p class="mt-2 fw-semibold">No Image Provided</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Metadata Summary Card -->
+            <div class="bg-white border rounded-3 p-3 shadow-sm mb-3">
+                <h6 class="fw-bold mb-3 border-bottom pb-2">Listing Summary</h6>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted small">Status:</span>
+                    <span>
+                        {% if item.status == 'RECOVERED' %}
+                            <span class="badge bg-secondary">Recovered / Closed</span>
+                        {% else %}
+                            <span class="badge bg-primary">Active</span>
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted small">Listing Type:</span>
+                    <span>
+                        {% if item.item_type == 'LOST' %}
+                            <span class="badge bg-danger">Lost Item</span>
+                        {% else %}
+                            <span class="badge bg-success">Found Item</span>
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted small">Reported By:</span>
+                    <span class="fw-semibold">
+                        <i class="bi bi-person me-1"></i>{{ item.user.username }}
+                        {% if is_owner %}<span class="badge bg-info text-dark">You</span>{% endif %}
+                    </span>
+                </div>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted small">Reported On:</span>
+                    <span>{{ item.created_at|date:"M d, Y h:i A" }}</span>
+                </div>
+
+                {% if item.storage_location %}
+                    <div class="border-top pt-2 mt-2">
+                        <span class="text-muted small d-block mb-1">Current Storage Location:</span>
+                        <span class="fw-semibold text-primary"><i class="bi bi-geo-alt-fill me-1"></i>{{ item.storage_location }}</span>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Owner Quick Actions -->
+            {% if is_owner %}
+                <div class="bg-white border rounded-3 p-3 shadow-sm mb-3">
+                    <h6 class="fw-bold mb-2">Your Report Actions</h6>
+                    <div class="d-grid gap-2">
+                        {% if item.is_active %}
+                            <a href="{% url 'item_edit' pk=item.pk %}" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-pencil-square me-1"></i> Edit This Report
+                            </a>
+                            <form method="POST" action="{% url 'mark_recovered' pk=item.pk %}" class="d-grid" onsubmit="return confirm('Mark this item as Recovered? Any pending requests will be closed.');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-success btn-sm">
+                                    <i class="bi bi-check2-circle me-1"></i> Mark as Recovered
+                                </button>
+                            </form>
+                        {% endif %}
+
+                        {% if item.claims.count > 0 %}
+                            <a href="{% url 'item_claims' pk=item.pk %}" class="btn btn-warning btn-sm fw-semibold">
+                                <i class="bi bi-people-fill me-1"></i> Review Requests ({{ item.claims.count }})
+                            </a>
+                        {% endif %}
+
+                        <a href="{% url 'item_delete' pk=item.pk %}" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-trash me-1"></i> Delete Report
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Column: Details, Description, and Actions -->
+        <div class="col-lg-7">
+            <div class="bg-white border rounded-3 p-4 shadow-sm mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+                    <span class="badge bg-light text-dark border px-3 py-2 rounded-pill">
+                        <i class="bi bi-tag-fill me-1"></i> {{ item.get_category_display }}
+                    </span>
+                    <span class="text-muted small">
+                        <i class="bi bi-calendar3 me-1"></i> Date: <strong>{{ item.item_date|date:"F d, Y" }}</strong>
+                    </span>
+                </div>
+
+                <h2 class="fw-bold mb-3">{{ item.title }}</h2>
+
+                <div class="alert alert-light border mb-4">
+                    <div class="d-flex align-items-center text-muted">
+                        <i class="bi bi-geo-alt-fill text-danger fs-5 me-2"></i>
+                        <div>
+                            <span class="small d-block text-uppercase fw-semibold">Location ({{ item.get_item_type_display }})</span>
+                            <span class="fw-bold text-dark">{{ item.location }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <h5 class="fw-bold mb-2">Description</h5>
+                <div class="bg-light p-3 rounded-3 mb-4" style="white-space: pre-line; line-height: 1.6;">
+                    {{ item.description }}
+                </div>
+
+                <!-- Handover Details Card (Unlocked upon Claim Acceptance) -->
+                {% if show_handover %}
+                    <div class="handover-card mb-4 shadow-sm">
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="bi bi-patch-check-fill text-success fs-2 me-3"></i>
+                            <div>
+                                <h5 class="fw-bold text-success mb-0">Item Recovered &amp; Handover Details Unlocked!</h5>
+                                <small class="text-muted">Verification complete. Please coordinate the return using the verified contacts below.</small>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 bg-white p-3 rounded-3 border">
+                            <div class="col-md-6 border-end">
+                                <h6 class="fw-bold text-dark mb-2">
+                                    <i class="bi bi-person-fill text-primary me-1"></i>
+                                    {% if item.is_lost %}Original Owner{% else %}Finder{% endif %}
+                                </h6>
+                                <p class="mb-1 small"><strong>Username:</strong> {{ item.user.username }}</p>
+                                <p class="mb-1 small"><strong>Email:</strong> {{ item.user.email }}</p>
+                                {% if item.storage_location %}
+                                    <p class="mb-0 small"><strong>Pickup Location:</strong> {{ item.storage_location }}</p>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-dark mb-2">
+                                    <i class="bi bi-patch-check text-success me-1"></i>
+                                    {% if item.is_lost %}Found By{% else %}Verified Claimant{% endif %}
+                                </h6>
+                                <p class="mb-1 small"><strong>Username:</strong> {{ accepted_claim.claimant.username }}</p>
+                                <p class="mb-1 small"><strong>Phone:</strong> {{ accepted_claim.contact_phone }}</p>
+                                {% if accepted_claim.contact_email %}
+                                    <p class="mb-1 small"><strong>Email:</strong> {{ accepted_claim.contact_email }}</p>
+                                {% endif %}
+                                {% if accepted_claim.storage_location %}
+                                    <p class="mb-0 small"><strong>Handover Location:</strong> {{ accepted_claim.storage_location }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Recovered Closed Notice -->
+                {% if item.is_recovered and not show_handover %}
+                    <div class="alert alert-secondary d-flex align-items-center" role="alert">
+                        <i class="bi bi-check-circle-fill fs-4 me-3"></i>
+                        <div>
+                            <h6 class="alert-heading fw-bold mb-0">Item Recovered &amp; Closed</h6>
+                            <small>This listing has been resolved and returned to its owner.</small>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Owner Notification on incoming reports -->
+                {% if is_owner and item.claims.count > 0 and not item.is_recovered %}
+                    <div class="alert alert-warning border-warning shadow-sm d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <h6 class="fw-bold mb-1"><i class="bi bi-bell-fill me-2 text-warning"></i> Activity on your listing:</h6>
+                            <small>You have {{ item.claims.count }} response{{ item.claims.count|pluralize }} on this item.</small>
+                        </div>
+                        <a href="{% url 'item_claims' pk=item.pk %}" class="btn btn-warning btn-sm fw-semibold">
+                            Review Responses &rarr;
+                        </a>
+                    </div>
+                {% endif %}
+
+                <!-- Existing Interaction Notification for Current User -->
+                {% if my_action %}
+                    <div class="border rounded-3 p-3 mb-4 {% if my_action.status == 'PENDING' %}bg-warning bg-opacity-10 border-warning{% elif my_action.status == 'ACCEPTED' %}bg-success bg-opacity-10 border-success{% else %}bg-danger bg-opacity-10 border-danger{% endif %}">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="fw-bold mb-0">Your Submitted Status</h6>
+                            <span class="badge {% if my_action.status == 'PENDING' %}bg-warning text-dark{% elif my_action.status == 'ACCEPTED' %}bg-success{% else %}bg-danger{% endif %}">
+                                {{ my_action.get_status_display }}
+                            </span>
+                        </div>
+                        <p class="small mb-1"><strong>Submitted on:</strong> {{ my_action.created_at|date:"M d, Y h:i A" }}</p>
+                        <p class="small mb-1"><strong>Your Note:</strong> {{ my_action.proof_description }}</p>
+                        {% if my_action.rejection_reason %}
+                            <p class="small text-danger mb-0"><strong>Note:</strong> {{ my_action.rejection_reason }}</p>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                <!-- OPTION A: Current User can report FOUND on a LOST item -->
+                {% if item.is_lost and can_act and not is_owner %}
+                    <div class="border-top pt-4 mt-3">
+                        <div class="card border-success shadow-sm">
+                            <div class="card-header bg-success text-white d-flex align-items-center justify-content-between">
+                                <h6 class="mb-0 fw-bold"><i class="bi bi-check2-circle me-2"></i> I Found This Item! Notify Owner</h6>
+                                <span class="badge bg-light text-success">Found Match</span>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-muted small mb-3">
+                                    Did you pick up or locate this missing item? Fill out the details below so the owner knows where to find it and can contact you.
+                                </p>
+
+                                <form method="POST" action="{% url 'submit_claim' pk=item.pk %}" enctype="multipart/form-data">
+                                    {% csrf_token %}
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Where did you find it? / Message to Owner *</label>
+                                        {{ found_notice_form.proof_description }}
+                                        {% if found_notice_form.proof_description.errors %}
+                                            <div class="text-danger small mt-1">{{ found_notice_form.proof_description.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Where is it currently kept? *</label>
+                                        {{ found_notice_form.storage_location }}
+                                        {% if found_notice_form.storage_location.errors %}
+                                            <div class="text-danger small mt-1">{{ found_notice_form.storage_location.errors.0 }}</div>
+                                        {% endif %}
+                                        <div class="form-text">e.g. "Handed to Central Library Security Desk", "With me in Block A Room 204"</div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Photo of Found Item (Optional)</label>
+                                        {{ found_notice_form.proof_image }}
+                                        {% if found_notice_form.proof_image.errors %}
+                                            <div class="text-danger small mt-1">{{ found_notice_form.proof_image.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col-md-6 mb-3 mb-md-0">
+                                            <label class="form-label">Your Contact Phone *</label>
+                                            {{ found_notice_form.contact_phone }}
+                                            {% if found_notice_form.contact_phone.errors %}
+                                                <div class="text-danger small mt-1">{{ found_notice_form.contact_phone.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Your Contact Email</label>
+                                            {{ found_notice_form.contact_email }}
+                                            {% if found_notice_form.contact_email.errors %}
+                                                <div class="text-danger small mt-1">{{ found_notice_form.contact_email.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-success w-100 fw-semibold py-2">
+                                        <i class="bi bi-send-check-fill me-1"></i> Send Found Report to Owner
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- OPTION B: Current User can submit Ownership Claim on a FOUND item -->
+                {% if item.is_found and can_act and not is_owner %}
+                    <div class="border-top pt-4 mt-3">
+                        <div class="card border-primary shadow-sm">
+                            <div class="card-header bg-primary text-white d-flex align-items-center justify-content-between">
+                                <h6 class="mb-0 fw-bold"><i class="bi bi-hand-thumbs-up-fill me-2"></i> This is Mine! Submit Claim</h6>
+                                <span class="badge bg-light text-primary">Found Item Claim</span>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-muted small mb-3">
+                                    To protect belongings against false claims, please provide verifiable proof of ownership. 
+                                    Once the finder verifies, contact details will be unlocked for both of you.
+                                </p>
+
+                                <form method="POST" action="{% url 'submit_claim' pk=item.pk %}" enctype="multipart/form-data">
+                                    {% csrf_token %}
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Proof of Ownership / Distinctive Details *</label>
+                                        {{ claim_form.proof_description }}
+                                        {% if claim_form.proof_description.errors %}
+                                            <div class="text-danger small mt-1">{{ claim_form.proof_description.errors.0 }}</div>
+                                        {% endif %}
+                                        <div class="form-text">
+                                            Mention distinctive marks: lock screen wallpaper, scratches, stickers, contents inside, or serial number.
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Proof Photo (Optional)</label>
+                                        {{ claim_form.proof_image }}
+                                        {% if claim_form.proof_image.errors %}
+                                            <div class="text-danger small mt-1">{{ claim_form.proof_image.errors.0 }}</div>
+                                        {% endif %}
+                                        <div class="form-text">Optional photo of invoice, product box, or previous picture with the item.</div>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col-md-6 mb-3 mb-md-0">
+                                            <label class="form-label">Contact Phone *</label>
+                                            {{ claim_form.contact_phone }}
+                                            {% if claim_form.contact_phone.errors %}
+                                                <div class="text-danger small mt-1">{{ claim_form.contact_phone.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Contact Email</label>
+                                            {{ claim_form.contact_email }}
+                                            {% if claim_form.contact_email.errors %}
+                                                <div class="text-danger small mt-1">{{ claim_form.contact_email.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary w-100 fw-semibold py-2">
+                                        <i class="bi bi-check2-circle me-1"></i> Submit Ownership Claim
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Smart Matching Section: Similar Listings -->
+            {% if similar_items %}
+                <div class="bg-white border rounded-3 p-3 shadow-sm mb-4">
+                    <h6 class="fw-bold mb-2">
+                        <i class="bi bi-stars text-warning me-1"></i>
+                        {% if item.is_lost %}
+                            Potential Matching Found Items on Campus
+                        {% else %}
+                            Potential Matching Lost Reports on Campus
+                        {% endif %}
+                    </h6>
+                    <p class="text-muted small mb-3">These active listings may match this item. Check them out:</p>
+                    <div class="row g-2">
+                        {% for sim in similar_items %}
+                            <div class="col-md-6">
+                                <div class="p-2 border rounded-3 bg-light d-flex justify-content-between align-items-center">
+                                    <div class="text-truncate me-2">
+                                        <span class="badge {% if sim.item_type == 'LOST' %}bg-danger{% else %}bg-success{% endif %} me-1" style="font-size: 0.65rem;">
+                                            {{ sim.get_item_type_display }}
+                                        </span>
+                                        <span class="fw-semibold small text-dark">{{ sim.title }}</span>
+                                        <div class="text-muted small text-truncate"><i class="bi bi-geo-alt me-1"></i>{{ sim.location }}</div>
+                                    </div>
+                                    <a href="{% url 'item_detail' pk=sim.pk %}" class="btn btn-outline-primary btn-sm py-1 px-2 text-nowrap" style="font-size: 0.75rem;">
+                                        View &rarr;
+                                    </a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

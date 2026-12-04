@@ -1,0 +1,200 @@
+{% extends 'portal/base.html' %}
+
+{% block title %}Review Responses for {{ item.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-2">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" class="text-decoration-none">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'my_reports' %}" class="text-decoration-none">My Reports</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Review Responses</li>
+        </ol>
+    </nav>
+
+    <!-- Item Overview Card -->
+    <div class="bg-white border rounded-3 p-4 mb-4 shadow-sm">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <span class="badge {% if item.is_lost %}bg-danger{% else %}bg-success{% endif %} mb-2">
+                    {{ item.get_item_type_display }}
+                </span>
+                <span class="badge {% if item.status == 'RECOVERED' %}bg-secondary{% else %}bg-primary{% endif %} mb-2">
+                    {{ item.get_status_display }}
+                </span>
+                <h3 class="fw-bold mb-1">{{ item.title }}</h3>
+                <p class="text-muted small mb-2">
+                    <i class="bi bi-geo-alt-fill text-danger me-1"></i> Location: <strong>{{ item.location }}</strong> | 
+                    <i class="bi bi-calendar3 me-1"></i> Date: <strong>{{ item.item_date|date:"M d, Y" }}</strong>
+                </p>
+                {% if item.storage_location %}
+                    <p class="mb-0 small text-secondary">
+                        <i class="bi bi-archive-fill me-1"></i> Current Storage Location: <strong>{{ item.storage_location }}</strong>
+                    </p>
+                {% endif %}
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <a href="{% url 'item_detail' pk=item.pk %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-eye me-1"></i> View Item Page
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Incoming Responses List -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0">
+            <i class="bi bi-inbox text-primary me-2"></i>
+            {% if item.is_lost %}
+                Found Item Reports From Students ({{ claims.count }})
+            {% else %}
+                Ownership Claim Requests ({{ claims.count }})
+            {% endif %}
+        </h4>
+    </div>
+
+    {% if claims %}
+        <div class="row g-4">
+            {% for claim in claims %}
+                <div class="col-12">
+                    <div class="card shadow-sm border {% if claim.status == 'ACCEPTED' %}border-success{% elif claim.status == 'REJECTED' %}border-danger bg-light{% else %}border-warning{% endif %}">
+                        <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center py-3">
+                            <div>
+                                <span class="fw-bold text-dark fs-6">
+                                    <i class="bi bi-person-circle text-primary me-1"></i> 
+                                    {% if claim.claim_type == 'FOUND_NOTICE' %}Finder:{% else %}Claimant:{% endif %} 
+                                    {{ claim.claimant.username }}
+                                </span>
+                                <span class="text-muted small ms-2">({{ claim.claimant.email }})</span>
+                                <span class="badge bg-light text-dark border ms-2">
+                                    {{ claim.get_claim_type_display }}
+                                </span>
+                            </div>
+                            <div class="mt-2 mt-sm-0">
+                                <span class="badge {% if claim.status == 'ACCEPTED' %}bg-success{% elif claim.status == 'REJECTED' %}bg-danger{% else %}bg-warning text-dark{% endif %} px-3 py-2">
+                                    {{ claim.get_status_display }}
+                                </span>
+                                <span class="text-muted small ms-2">{{ claim.created_at|date:"M d, Y h:i A" }}</span>
+                            </div>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="{% if claim.proof_image %}col-md-8{% else %}col-12{% endif %}">
+                                    <h6 class="fw-bold text-secondary mb-1">
+                                        {% if claim.claim_type == 'FOUND_NOTICE' %}
+                                            Finder's Message &amp; Found Location:
+                                        {% else %}
+                                            Claimant's Proof of Ownership:
+                                        {% endif %}
+                                    </h6>
+                                    <div class="bg-light p-3 rounded-3 border mb-3" style="white-space: pre-line;">
+                                        {{ claim.proof_description }}
+                                    </div>
+
+                                    {% if claim.storage_location %}
+                                        <div class="alert alert-info py-2 small mb-3">
+                                            <i class="bi bi-geo-alt-fill me-1"></i> <strong>Item Pickup / Storage Location:</strong> {{ claim.storage_location }}
+                                        </div>
+                                    {% endif %}
+
+                                    <div class="row g-2 mb-2">
+                                        <div class="col-sm-6">
+                                            <span class="text-muted small d-block">Contact Phone:</span>
+                                            <span class="fw-semibold"><i class="bi bi-telephone-fill text-success me-1"></i>{{ claim.contact_phone }}</span>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <span class="text-muted small d-block">Contact Email:</span>
+                                            <span class="fw-semibold"><i class="bi bi-envelope-fill text-primary me-1"></i>{{ claim.contact_email|default:claim.claimant.email }}</span>
+                                        </div>
+                                    </div>
+
+                                    {% if claim.rejection_reason %}
+                                        <div class="alert alert-danger py-2 small mb-0 mt-2">
+                                            <strong>Note:</strong> {{ claim.rejection_reason }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                {% if claim.proof_image %}
+                                    <div class="col-md-4 text-center">
+                                        <span class="text-muted small d-block mb-1 fw-semibold">Photo Attached:</span>
+                                        <a href="{{ claim.proof_image.url }}" target="_blank">
+                                            <img src="{{ claim.proof_image.url }}" alt="Proof Photo" class="img-fluid rounded-3 border shadow-sm" style="max-height: 180px; object-fit: cover;">
+                                        </a>
+                                        <small class="d-block text-muted mt-1">(Click to open full photo)</small>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Decision Action Buttons -->
+                            {% if claim.status == 'PENDING' and item.is_active %}
+                                <div class="border-top pt-3 mt-3 d-flex flex-wrap justify-content-end gap-2">
+                                    <!-- Reject Button & Modal Trigger -->
+                                    <button type="button" class="btn btn-outline-danger btn-sm px-3" data-bs-toggle="modal" data-bs-target="#rejectModal{{ claim.pk }}">
+                                        <i class="bi bi-x-circle me-1"></i> Reject
+                                    </button>
+
+                                    <!-- Accept Button (Direct Form) -->
+                                    <form method="POST" action="{% url 'accept_claim' claim_id=claim.pk %}" onsubmit="return confirm('Confirm and mark item as RECOVERED? Handover details will be unlocked for both of you.');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-success btn-sm px-3 fw-semibold">
+                                            <i class="bi bi-check2-circle me-1"></i> 
+                                            {% if claim.claim_type == 'FOUND_NOTICE' %}
+                                                Confirm This is My Item &amp; Recover
+                                            {% else %}
+                                                Accept Claim &amp; Unlock Handover
+                                            {% endif %}
+                                        </button>
+                                    </form>
+                                </div>
+
+                                <!-- Reject Modal -->
+                                <div class="modal fade" id="rejectModal{{ claim.pk }}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title fw-bold">Reject Response from {{ claim.claimant.username }}</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <form method="POST" action="{% url 'reject_claim' claim_id=claim.pk %}">
+                                                {% csrf_token %}
+                                                <div class="modal-body">
+                                                    <p class="small text-muted mb-2">
+                                                        If the details do not match your item, add a brief note.
+                                                    </p>
+                                                    <label class="form-label small fw-semibold">Reason for Rejection (Optional):</label>
+                                                    <textarea name="rejection_reason" class="form-control" rows="3" placeholder="e.g. The color or model does not match my lost item."></textarea>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                                                    <button type="submit" class="btn btn-danger btn-sm">Confirm Rejection</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% elif claim.status == 'ACCEPTED' %}
+                                <div class="alert alert-success mt-3 mb-0 py-2 d-flex align-items-center">
+                                    <i class="bi bi-check-circle-fill fs-5 text-success me-2"></i>
+                                    <div>
+                                        <strong>Confirmed &amp; Recovered!</strong> Coordinate handover using the contact phone above.
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="bg-white border rounded-3 p-5 text-center shadow-sm">
+            <i class="bi bi-inbox text-muted display-4 mb-3"></i>
+            <h5 class="fw-bold">No responses yet</h5>
+            <p class="text-muted">When another student reports finding this item or submits an ownership claim, it will appear here.</p>
+            <a href="{% url 'my_reports' %}" class="btn btn-outline-secondary btn-sm px-4">Back to My Reports</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

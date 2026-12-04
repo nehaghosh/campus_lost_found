@@ -1,0 +1,317 @@
+/* Campus Lost & Found Portal - University Portal Stylesheet */
+
+:root {
+    --univ-primary: #ea580c;        /* Signature warm university orange */
+    --univ-primary-hover: #c2410c;  /* Deep orange */
+    --univ-primary-light: #fff7ed;  /* Very soft orange tint */
+    --univ-primary-border: #fed7aa; /* Subtle orange border */
+    
+    --univ-navy: #0f172a;           /* Deep university slate/navy */
+    --univ-navy-light: #1e293b;
+    
+    --lost-color: #dc2626;
+    --lost-bg: #fef2f2;
+    --lost-border: #fecaca;
+    
+    --found-color: #16a34a;
+    --found-bg: #f0fdf4;
+    --found-border: #bbf7d0;
+    
+    --recovered-color: #475569;
+    --recovered-bg: #f1f5f9;
+    
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --bg-page: #f8fafc;
+    --card-border: #e2e8f0;
+}
+
+body {
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+/* University Top Accent Stripe */
+.top-accent-bar {
+    height: 4px;
+    background: linear-gradient(90deg, #ea580c 0%, #f59e0b 50%, #ea580c 100%);
+    width: 100%;
+}
+
+/* Navbar */
+.navbar-custom {
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--card-border);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+}
+
+.navbar-brand {
+    font-weight: 700;
+    color: var(--univ-navy) !important;
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.brand-icon {
+    color: var(--univ-primary);
+    font-size: 1.4rem;
+}
+
+.nav-link {
+    font-weight: 500;
+    color: #334155 !important;
+    transition: color 0.15s ease-in-out, background-color 0.15s;
+    border-radius: 6px;
+    padding: 0.4rem 0.75rem !important;
+}
+
+.nav-link:hover {
+    color: var(--univ-primary) !important;
+    background-color: var(--univ-primary-light);
+}
+
+.nav-link.active {
+    color: var(--univ-primary) !important;
+    font-weight: 600;
+}
+
+/* University Welcome Banner */
+.univ-hero-banner {
+    background: linear-gradient(135deg, #fff7ed 0%, #ffffff 60%, #fffbf5 100%);
+    border: 1px solid var(--univ-primary-border);
+    border-radius: 14px;
+    padding: 2.25rem;
+    box-shadow: 0 1px 3px rgba(234, 88, 12, 0.06);
+    position: relative;
+    overflow: hidden;
+}
+
+.univ-hero-banner::after {
+    content: "";
+    position: absolute;
+    top: -50px;
+    right: -50px;
+    width: 180px;
+    height: 180px;
+    background: radial-gradient(circle, rgba(234, 88, 12, 0.08) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+/* University Metric Cards */
+.metric-card {
+    background: #ffffff;
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.metric-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 16px -4px rgba(15, 23, 42, 0.08);
+}
+
+.metric-card.lost-card {
+    border-top: 4px solid var(--lost-color);
+}
+
+.metric-card.found-card {
+    border-top: 4px solid var(--found-color);
+}
+
+.metric-card.recovered-card {
+    border-top: 4px solid var(--recovered-color);
+}
+
+.metric-card.reports-card {
+    border-top: 4px solid var(--univ-primary);
+}
+
+.metric-number {
+    font-size: 2.25rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+/* Item Card Styling */
+.item-card {
+    background: #ffffff;
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.item-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px -3px rgba(15, 23, 42, 0.08);
+    border-color: #cbd5e1;
+}
+
+.item-card-img-wrapper {
+    height: 200px;
+    width: 100%;
+    background-color: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+}
+
+.item-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.item-card:hover .item-card-img {
+    transform: scale(1.03);
+}
+
+.item-card-placeholder {
+    color: #94a3b8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.item-badge-pill {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0.35rem 0.75rem;
+    border-radius: 50px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.badge-lost {
+    background-color: var(--lost-color);
+    color: #ffffff;
+}
+
+.badge-found {
+    background-color: var(--found-color);
+    color: #ffffff;
+}
+
+.badge-recovered {
+    background-color: var(--recovered-color);
+    color: #ffffff;
+}
+
+/* Buttons with University Orange */
+.btn-univ-primary {
+    background-color: var(--univ-primary);
+    border-color: var(--univ-primary);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.btn-univ-primary:hover, .btn-univ-primary:focus {
+    background-color: var(--univ-primary-hover);
+    border-color: var(--univ-primary-hover);
+    color: #ffffff;
+}
+
+.btn-outline-univ {
+    border-color: var(--univ-primary);
+    color: var(--univ-primary);
+    font-weight: 600;
+}
+
+.btn-outline-univ:hover {
+    background-color: var(--univ-primary);
+    border-color: var(--univ-primary);
+    color: #ffffff;
+}
+
+/* Forms & Clean Inputs */
+.form-card {
+    background: #ffffff;
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 2.25rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.form-label {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #334155;
+    margin-bottom: 0.35rem;
+}
+
+.form-control, .form-select {
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.95rem;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--univ-primary);
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15);
+}
+
+/* Handover Highlight Card */
+.handover-card {
+    background: #f0fdf4;
+    border: 2px solid #86efac;
+    border-radius: 12px;
+    padding: 1.5rem;
+}
+
+/* Details Page Image */
+.detail-img-box {
+    width: 100%;
+    max-height: 420px;
+    background-color: #f1f5f9;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--card-border);
+}
+
+.detail-img {
+    width: 100%;
+    height: 100%;
+    max-height: 420px;
+    object-fit: contain;
+}
+
+/* Footer */
+footer {
+    background-color: #ffffff;
+    border-top: 1px solid var(--card-border);
+    padding: 1.75rem 0;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+}

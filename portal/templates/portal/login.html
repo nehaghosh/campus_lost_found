@@ -1,0 +1,50 @@
+{% extends 'portal/base.html' %}
+
+{% block title %}Sign In - Campus Lost & Found{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5 col-lg-4">
+            <div class="form-card">
+                <div class="text-center mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-warning bg-opacity-10 rounded-circle mb-3" style="width: 60px; height: 60px;">
+                        <i class="bi bi-box-arrow-in-right fs-3" style="color: #ea580c;"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark">Portal Sign In</h3>
+                    <p class="text-muted small">Access your campus lost &amp; found account</p>
+                </div>
+
+                <form method="POST" novalidate>
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                            <div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Password</label>
+                        {{ form.password }}
+                        {% if form.password.errors %}
+                            <div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-univ-primary w-100 py-2 fw-semibold mb-3 shadow-sm">
+                        <i class="bi bi-unlock-fill me-1"></i> Sign In
+                    </button>
+
+                    <div class="text-center">
+                        <span class="text-muted small">Don't have an account? </span>
+                        <a href="{% url 'register' %}" class="fw-semibold text-decoration-none" style="color: #ea580c;">Register here</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

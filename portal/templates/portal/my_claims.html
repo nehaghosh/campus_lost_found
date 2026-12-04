@@ -1,0 +1,158 @@
+{% extends 'portal/base.html' %}
+
+{% block title %}My Claims - Campus Lost & Found{% endblock %}
+
+{% block content %}
+<div class="container py-2">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1"><i class="bi bi-hand-thumbs-up text-primary me-2"></i>My Ownership Claims</h3>
+            <p class="text-muted small mb-0">Track verification status and view handover details for items you claimed.</p>
+        </div>
+        <div class="d-flex gap-2 mt-2 mt-md-0">
+            <a href="{% url 'browse_items' %}?type=FOUND" class="btn btn-outline-primary btn-sm px-3 fw-semibold">
+                <i class="bi bi-search me-1"></i> Browse Found Items
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Summary Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-4">
+            <div class="metric-card text-center py-2">
+                <div class="metric-number text-warning fs-3">{{ pending_count }}</div>
+                <small class="text-muted fw-semibold">Pending Review</small>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="metric-card text-center py-2">
+                <div class="metric-number text-success fs-3">{{ accepted_count }}</div>
+                <small class="text-muted fw-semibold">Accepted &amp; Recovered</small>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="metric-card text-center py-2">
+                <div class="metric-number text-danger fs-3">{{ rejected_count }}</div>
+                <small class="text-muted fw-semibold">Rejected</small>
+            </div>
+        </div>
+    </div>
+
+    {% if claims %}
+        <div class="row g-4">
+            {% for claim in claims %}
+                <div class="col-12">
+                    <div class="card shadow-sm border {% if claim.status == 'ACCEPTED' %}border-success{% elif claim.status == 'REJECTED' %}border-danger bg-light{% else %}border-warning{% endif %}">
+                        <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center py-3">
+                            <div class="d-flex align-items-center">
+                                {% if claim.item.is_lost %}
+                                    <span class="badge bg-danger me-2">Lost Item</span>
+                                {% else %}
+                                    <span class="badge bg-success me-2">Found Item</span>
+                                {% endif %}
+                                <a href="{% url 'item_detail' pk=claim.item.pk %}" class="fw-bold text-dark fs-5 text-decoration-none">
+                                    {{ claim.item.title }}
+                                </a>
+                            </div>
+                            <div class="mt-2 mt-sm-0">
+                                <span class="badge {% if claim.status == 'ACCEPTED' %}bg-success{% elif claim.status == 'REJECTED' %}bg-danger{% else %}bg-warning text-dark{% endif %} px-3 py-2">
+                                    {{ claim.get_status_display }}
+                                </span>
+                                <span class="text-muted small ms-2">Submitted on {{ claim.created_at|date:"M d, Y" }}</span>
+                            </div>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-7">
+                                    <h6 class="fw-bold text-secondary mb-1">
+                                        {% if claim.claim_type == 'FOUND_NOTICE' %}
+                                            Your Found Notice &amp; Message:
+                                        {% else %}
+                                            Your Submitted Proof:
+                                        {% endif %}
+                                    </h6>
+                                    <div class="bg-light p-3 rounded-3 border small mb-2" style="white-space: pre-line;">
+                                        {{ claim.proof_description }}
+                                    </div>
+                                    <div class="small text-muted">
+                                        <i class="bi bi-geo-alt text-danger me-1"></i>
+                                        {% if claim.item.is_lost %}Lost at:{% else %}Found at:{% endif %}
+                                        <strong>{{ claim.item.location }}</strong> |
+                                        Reported by: <strong>{{ claim.item.user.username }}</strong>
+                                    </div>
+                                    {% if claim.rejection_reason %}
+                                        <div class="alert alert-danger py-2 small mb-0 mt-2">
+                                            <strong>Note:</strong> {{ claim.rejection_reason }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="col-md-5">
+                                    {% if claim.status == 'ACCEPTED' %}
+                                        <div class="handover-card">
+                                            <h6 class="fw-bold text-success mb-2">
+                                                <i class="bi bi-patch-check-fill me-1"></i> Handover Contact Unlocked
+                                            </h6>
+                                            <p class="small mb-1">
+                                                <strong>{% if claim.claim_type == 'FOUND_NOTICE' %}Owner Username:{% else %}Finder Username:{% endif %}</strong> {{ claim.item.user.username }}
+                                            </p>
+                                            <p class="small mb-1">
+                                                <strong>{% if claim.claim_type == 'FOUND_NOTICE' %}Owner Email:{% else %}Finder Email:{% endif %}</strong>
+                                                <a href="mailto:{{ claim.item.user.email }}">{{ claim.item.user.email }}</a>
+                                            </p>
+                                            {% if claim.item.storage_location or claim.storage_location %}
+                                                <p class="small mb-2">
+                                                    <strong>Storage / Pickup Point:</strong>
+                                                    <span class="d-block text-primary fw-semibold">{{ claim.storage_location|default:claim.item.storage_location }}</span>
+                                                </p>
+                                            {% endif %}
+                                            <small class="text-muted d-block mt-2">
+                                                Please coordinate handover and carry your campus ID card for verification.
+                                            </small>
+                                        </div>
+                                    {% elif claim.status == 'PENDING' %}
+                                        <div class="alert alert-warning py-3 mb-0">
+                                            <h6 class="fw-bold mb-1"><i class="bi bi-hourglass-split me-1"></i> Under Review</h6>
+                                            <small>
+                                                {% if claim.claim_type == 'FOUND_NOTICE' %}
+                                                    The owner is reviewing your found item notice. You will see their contact details once confirmed.
+                                                {% else %}
+                                                    The finder is reviewing your proof description. You will see their handover details once approved.
+                                                {% endif %}
+                                            </small>
+                                        </div>
+                                    {% else %}
+                                        <div class="alert alert-danger py-3 mb-0">
+                                            <h6 class="fw-bold mb-1"><i class="bi bi-x-circle me-1"></i> Request Closed</h6>
+                                            <small>This request was not approved. If this was a mistake, verify details or consult the campus security desk.</small>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card-footer bg-white d-flex justify-content-between align-items-center py-2">
+                            <span class="small text-muted">
+                                Item Status: <strong>{{ claim.item.get_status_display }}</strong>
+                            </span>
+                            <a href="{% url 'item_detail' pk=claim.item.pk %}" class="btn btn-outline-secondary btn-sm">
+                                View Item Details &rarr;
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="bg-white border rounded-3 p-5 text-center shadow-sm">
+            <i class="bi bi-patch-question text-muted display-4 mb-3"></i>
+            <h5 class="fw-bold">No claims submitted yet</h5>
+            <p class="text-muted">Browse found items reported on campus and click "This is Mine" if you recognize your belongings.</p>
+            <a href="{% url 'browse_items' %}?type=FOUND" class="btn btn-primary btn-sm px-4">
+                <i class="bi bi-search me-1"></i> Browse Found Items
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

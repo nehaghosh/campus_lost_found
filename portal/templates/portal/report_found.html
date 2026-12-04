@@ -1,0 +1,96 @@
+{% extends 'portal/base.html' %}
+
+{% block title %}Report Found Item - Campus Lost & Found{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="form-card">
+                <div class="border-bottom pb-3 mb-4 d-flex align-items-center">
+                    <div class="bg-success bg-opacity-10 text-success p-3 rounded-circle me-3">
+                        <i class="bi bi-hand-thumbs-up-fill fs-3"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-1 text-dark">Report a Found Item</h3>
+                        <p class="text-muted small mb-0">Help a fellow student by reporting personal items found on campus.</p>
+                    </div>
+                </div>
+
+                <form method="POST" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label">Item Name *</label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                            <div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-text">e.g. "Silver Keychain with 3 Keys", "Blue Spiral Notebook", "Black Wireless Earbuds"</div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label class="form-label">Category *</label>
+                            {{ form.category }}
+                            {% if form.category.errors %}
+                                <div class="text-danger small mt-1">{{ form.category.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Date Found *</label>
+                            {{ form.item_date }}
+                            {% if form.item_date.errors %}
+                                <div class="text-danger small mt-1">{{ form.item_date.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Campus Location where it was found *</label>
+                        {{ form.location }}
+                        {% if form.location.errors %}
+                            <div class="text-danger small mt-1">{{ form.location.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-text">Where was it picked up? (e.g. Block 38 Corridor, Library Ground Floor, Food Court Bench)</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Current Storage Location *</label>
+                        {{ form.storage_location }}
+                        {% if form.storage_location.errors %}
+                            <div class="text-danger small mt-1">{{ form.storage_location.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-text">Where is the item currently kept? (e.g. "Submitted to Central Security Cabin", "With finder (Block A 301)")</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">General Description *</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-text">Tip: Mention the general condition, but you can leave secret identifying details for the owner to verify!</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Photo of Found Item (Optional)</label>
+                        {{ form.image }}
+                        {% if form.image.errors %}
+                            <div class="text-danger small mt-1">{{ form.image.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-text">Upload a picture of the found item.</div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+                        <button type="submit" class="btn btn-success px-4 py-2 fw-semibold shadow-sm">
+                            <i class="bi bi-check-circle-fill me-1"></i> Publish Found Report
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

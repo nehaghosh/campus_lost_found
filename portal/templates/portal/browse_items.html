@@ -1,0 +1,179 @@
+{% extends 'portal/base.html' %}
+
+{% block title %}Browse Listings - Campus Lost & Found{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1 text-dark">Browse Campus Listings</h3>
+            <p class="text-muted small mb-0">Search and filter active lost and found reports across all campus blocks.</p>
+        </div>
+        <div class="d-flex gap-2 mt-2 mt-md-0">
+            <a href="{% url 'report_lost' %}" class="btn btn-danger btn-sm px-3 fw-semibold shadow-sm">
+                <i class="bi bi-plus-lg me-1"></i> Report Lost
+            </a>
+            <a href="{% url 'report_found' %}" class="btn btn-success btn-sm px-3 fw-semibold shadow-sm">
+                <i class="bi bi-plus-lg me-1"></i> Report Found
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter & Search Panel -->
+    <div class="bg-white border rounded-3 p-3 mb-4 shadow-sm">
+        <form method="GET" action="{% url 'browse_items' %}" class="row g-2 align-items-center">
+            <!-- Search Keyword -->
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search by item name...">
+                </div>
+            </div>
+
+            <!-- Category Filter -->
+            <div class="col-md-3">
+                <select name="category" class="form-select">
+                    <option value="ALL" {% if not selected_category or selected_category == 'ALL' %}selected{% endif %}>All Categories</option>
+                    {% for code, label in categories %}
+                        <option value="{{ code }}" {% if selected_category == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Type Filter (Lost / Found) -->
+            <div class="col-md-2">
+                <select name="type" class="form-select">
+                    <option value="ALL" {% if selected_type == 'ALL' %}selected{% endif %}>All Types</option>
+                    <option value="LOST" {% if selected_type == 'LOST' %}selected{% endif %}>Lost Only</option>
+                    <option value="FOUND" {% if selected_type == 'FOUND' %}selected{% endif %}>Found Only</option>
+                </select>
+            </div>
+
+            <!-- Status Filter -->
+            <div class="col-md-2">
+                <select name="status" class="form-select">
+                    <option value="ACTIVE" {% if selected_status == 'ACTIVE' %}selected{% endif %}>Active Only</option>
+                    <option value="RECOVERED" {% if selected_status == 'RECOVERED' %}selected{% endif %}>Recovered</option>
+                    <option value="ALL" {% if selected_status == 'ALL' %}selected{% endif %}>All Status</option>
+                </select>
+            </div>
+
+            <!-- Submit Button & Reset -->
+            <div class="col-md-1 d-flex gap-1">
+                <button type="submit" class="btn btn-univ-primary w-100" title="Apply Filters">
+                    <i class="bi bi-funnel-fill"></i>
+                </button>
+                {% if search_query or selected_category and selected_category != 'ALL' or selected_type != 'ALL' or selected_status != 'ACTIVE' %}
+                    <a href="{% url 'browse_items' %}" class="btn btn-outline-secondary" title="Reset Filters">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- Results Status Counter -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <span class="text-muted small fw-semibold">
+            Showing <span class="text-dark fw-bold">{{ total_results }}</span> listing{{ total_results|pluralize }}
+            {% if search_query %} for "<span class="text-dark fw-bold">{{ search_query }}</span>"{% endif %}
+        </span>
+    </div>
+
+    <!-- Items Grid -->
+    {% if items %}
+        <div class="row g-4">
+            {% for item in items %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="item-card">
+                        <div class="item-card-img-wrapper">
+                            {% if item.image %}
+                                <img src="{{ item.image.url }}" alt="{{ item.title }}" class="item-card-img">
+                            {% else %}
+                                <div class="item-card-placeholder">
+                                    <i class="bi bi-box-seam fs-1"></i>
+                                    <span class="small fw-semibold">{{ item.get_category_display }}</span>
+                                </div>
+                            {% endif %}
+
+                            {% if item.status == 'RECOVERED' %}
+                                <span class="item-badge-pill badge-recovered">Recovered</span>
+                            {% elif item.item_type == 'LOST' %}
+                                <span class="item-badge-pill badge-lost">Lost</span>
+                            {% else %}
+                                <span class="item-badge-pill badge-found">Found</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="p-3 d-flex flex-column flex-grow-1">
+                            <h5 class="fw-bold mb-2 text-truncate text-dark" title="{{ item.title }}">{{ item.title }}</h5>
+
+                            <p class="text-muted small mb-2 flex-grow-1 text-truncate-2" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.5;">
+                                {{ item.description }}
+                            </p>
+
+                            <div class="mb-2">
+                                <span class="badge bg-light text-dark border">
+                                    <i class="bi bi-tag me-1"></i> {{ item.get_category_display }}
+                                </span>
+                            </div>
+
+                            <div class="text-muted small mb-3">
+                                <div><i class="bi bi-geo-alt-fill text-danger me-1"></i> {{ item.location }}</div>
+                                <div><i class="bi bi-calendar-event me-1"></i> {{ item.item_date|date:"M d, Y" }}</div>
+                                {% if item.is_found and item.storage_location %}
+                                    <div class="text-truncate text-secondary">
+                                        <i class="bi bi-archive me-1"></i> Kept at: {{ item.storage_location }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+                                <small class="text-muted">By {{ item.user.username }}</small>
+                                <a href="{% url 'item_detail' pk=item.pk %}" class="btn btn-outline-secondary btn-sm px-3 fw-semibold">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+            <nav aria-label="Listings pagination" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ search_query|urlencode }}&category={{ selected_category|urlencode }}&type={{ selected_type|urlencode }}&status={{ selected_status|urlencode }}">Previous</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                    {% endif %}
+
+                    <li class="page-item disabled">
+                        <span class="page-link text-dark fw-semibold">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                    </li>
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ search_query|urlencode }}&category={{ selected_category|urlencode }}&type={{ selected_type|urlencode }}&status={{ selected_status|urlencode }}">Next</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">Next</span></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="bg-white border rounded-3 p-5 text-center shadow-sm">
+            <i class="bi bi-search text-muted display-4 mb-3"></i>
+            <h5 class="fw-bold">No items found matching your filters</h5>
+            <p class="text-muted">Try adjusting your keywords, changing the category, or clearing filters.</p>
+            <a href="{% url 'browse_items' %}" class="btn btn-outline-secondary btn-sm px-4">
+                <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Filters
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

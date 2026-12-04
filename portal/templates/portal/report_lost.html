@@ -1,0 +1,87 @@
+{% extends 'portal/base.html' %}
+
+{% block title %}Report Lost Item - Campus Lost & Found{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="form-card">
+                <div class="border-bottom pb-3 mb-4 d-flex align-items-center">
+                    <div class="bg-danger bg-opacity-10 text-danger p-3 rounded-circle me-3">
+                        <i class="bi bi-exclamation-triangle-fill fs-3"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-1 text-dark">Report a Missing Item</h3>
+                        <p class="text-muted small mb-0">Publish details so students or campus staff who find it can alert you and return it.</p>
+                    </div>
+                </div>
+
+                <form method="POST" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label">Item Name *</label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                            <div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-text">e.g. "OnePlus Nord 4 (Silver)", "Casio Scientific Calculator", "Blue Lenovo Charger"</div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label class="form-label">Category *</label>
+                            {{ form.category }}
+                            {% if form.category.errors %}
+                                <div class="text-danger small mt-1">{{ form.category.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Date Lost *</label>
+                            {{ form.item_date }}
+                            {% if form.item_date.errors %}
+                                <div class="text-danger small mt-1">{{ form.item_date.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Campus Location where it was lost *</label>
+                        {{ form.location }}
+                        {% if form.location.errors %}
+                            <div class="text-danger small mt-1">{{ form.location.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-text">Specify the campus area (e.g. Block 34 Room 204, Central Library 2nd Floor, Food Court, Sports Pavilion).</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Description &amp; Identifying Marks *</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-text">Include color, brand, stickers, scratches, case design, or any unique characteristics.</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Photo of Item (Optional)</label>
+                        {{ form.image }}
+                        {% if form.image.errors %}
+                            <div class="text-danger small mt-1">{{ form.image.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-text">Upload a picture of the item (or a reference photo) to help others identify it.</div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+                        <button type="submit" class="btn btn-danger px-4 py-2 fw-semibold shadow-sm">
+                            <i class="bi bi-send-fill me-1"></i> Submit Lost Report
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
